@@ -415,7 +415,7 @@
         <button style="background:#F1F5F9; border:none; width:40px; height:40px; border-radius:50%; font-size:1.2rem; color:#1E293B; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="prevSalesMonth()">&lt;</button>
         <div style="text-align:center;">
           <h2 id="currentSalesMonthYear" style="margin:0; font-size:1.3rem;"></h2>
-          <div id="monthlyTotalProfit" style="margin-top:4px; font-weight:bold; font-size:1rem; color:#059669;"></div>
+          <div id="monthlyHeaderTotalProfit" style="margin-top:4px; font-weight:bold; font-size:1rem; color:#059669;"></div>
         </div>
         <button style="background:#F1F5F9; border:none; width:40px; height:40px; border-radius:50%; font-size:1.2rem; color:#1E293B; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="nextSalesMonth()">&gt;</button>
       </div>
@@ -1943,13 +1943,13 @@
         if (obuseSales['isConfirmed'] || toyonoSales['isConfirmed']) {
           const el = document.createElement('div');
           const color = totalProfit >= 0 ? '#059669' : '#DC2626';
-          el.style.cssText = `text-align:center; font-weight:bold; font-size:0.85rem; color:${color}; margin-top:8px;`;
-          el.textContent = `¥${totalProfit.toLocaleString()}`;
+          el.style.cssText = `text-align:center; font-weight:bold; font-size:0.68rem; letter-spacing:-0.04em; white-space:nowrap; color:${color}; margin-top:6px;`;
+          el.textContent = totalProfit < 0 ? `-¥${Math.abs(totalProfit).toLocaleString()}` : `¥${totalProfit.toLocaleString()}`;
           div.appendChild(el);
         } else {
           // スケジュールはあるが売上未確定の場合
           const unconfirmedEl = document.createElement('div');
-          unconfirmedEl.style.cssText = `text-align:center; font-size:0.75rem; color:#9CA3AF; margin-top:10px;`;
+          unconfirmedEl.style.cssText = `text-align:center; font-size:0.68rem; color:#9CA3AF; margin-top:8px; white-space:nowrap;`;
           unconfirmedEl.textContent = '未確定';
           div.appendChild(unconfirmedEl);
         }
@@ -1959,8 +1959,11 @@
       }
       
       const monthlyProfitColor = monthlyProfit >= 0 ? '#059669' : '#DC2626';
-      document.getElementById('monthlyTotalProfit').textContent = `月間総利益: ¥${monthlyProfit.toLocaleString()}`;
-      document.getElementById('monthlyTotalProfit').style.color = monthlyProfitColor;
+      const headerProfitEl = document.getElementById('monthlyHeaderTotalProfit');
+      if (headerProfitEl) {
+        headerProfitEl.textContent = `月間総利益: ${monthlyProfit < 0 ? '-¥' + Math.abs(monthlyProfit).toLocaleString() : '¥' + monthlyProfit.toLocaleString()}`;
+        headerProfitEl.style.color = monthlyProfitColor;
+      }
       
       // Update monthly summary table
       const updateSummaryRow = (venuePrefix, stats) => {
@@ -1969,7 +1972,10 @@
         document.getElementById(`monthly${venuePrefix}Sales`).textContent = `¥${stats.sales.toLocaleString()}`;
         document.getElementById(`monthly${venuePrefix}StaffSalary`).textContent = `¥${stats.salary.toLocaleString()}`;
         document.getElementById(`monthly${venuePrefix}VenueFee`).textContent = `¥${stats.venueFee.toLocaleString()}`;
-        document.getElementById(`monthly${venuePrefix}Profit`).textContent = `¥${profit.toLocaleString()}`;
+        const profitCell = document.getElementById(`monthly${venuePrefix}Profit`);
+        profitCell.textContent = profit < 0 ? `-¥${Math.abs(profit).toLocaleString()}` : `¥${profit.toLocaleString()}`;
+        if (profit < 0) profitCell.style.color = '#DC2626';
+        else profitCell.style.color = venuePrefix === 'Total' ? '#1E3A8A' : '#166534';
         
         document.getElementById(`monthly${venuePrefix}SpCount`).textContent = `${stats.sp} 名`;
         document.getElementById(`monthly${venuePrefix}2hCount`).textContent = `${stats['2h']} 名`;
