@@ -242,6 +242,90 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+
+    /* OAV風 ネイビー／ブルー系 共通トップバー＆タブ */
+    .oav-top-bar {
+      background: #1E3A8A;
+      color: white;
+      padding: 0.85rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.2);
+    }
+    .oav-top-bar h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: white;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .oav-top-actions {
+      display: flex;
+      gap: 0.45rem;
+    }
+    .oav-top-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.4rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .oav-nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #FFFFFF;
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 52px;
+      z-index: 50;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+    }
+    .oav-nav-tabs.viewer-mode {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .oav-nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 0.2rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: #F8FAFC;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      gap: 2px;
+      transition: all 0.15s;
+    }
+    .oav-nav-tab .tab-icon {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+    .oav-nav-tab.active {
+      background: #EFF6FF;
+      color: #1E3A8A;
+      border-color: #3B82F6;
+    }
+    .off-pill {
+      background: #FEE2E2;
+      color: #DC2626;
+      border-radius: 99px;
+      padding: 1px 6px;
+      font-size: 0.68rem;
+      font-weight: bold;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -267,15 +351,32 @@
     </div>
   </div>
 
-  <!-- 管理ダッシュボード -->
-  <div id="dashboard" class="hidden">
-    <header class="app-header" style="background:#1E3A8A; color:white; padding:1rem; display:flex; justify-content:space-between; align-items:center;">
-      <h1 style="margin:0; font-size:1.1rem; color:white; display:flex; align-items:center; gap:0.5rem;">🔒 自習室 予約管理カレンダー</h1>
-      <button class="btn-refresh" style="background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.3); color:white; padding:0.4rem 0.8rem; border-radius:4px; font-size:0.85rem; cursor:pointer;" onclick="refreshData()">更新</button>
-    </header>
+  <!-- 共通トップバー＆タブ（ログイン後常時表示） -->
+  <div id="mainNavShell" class="hidden">
+    <div class="oav-top-bar">
+      <h1>🔒 自習室 管理画面</h1>
+      <div class="oav-top-actions">
+        <button class="oav-top-btn" onclick="refreshData()">🔄 更新</button>
+        <button class="oav-top-btn" onclick="logout()">ログアウト</button>
+      </div>
+    </div>
+    <div id="oavNavTabs" class="oav-nav-tabs">
+      <button type="button" class="oav-nav-tab active" id="tabBtn_calendar" onclick="switchMainTab('calendar')">
+        <span>予約確認</span>
+      </button>
+      <button type="button" class="oav-nav-tab" id="tabBtn_sales" onclick="switchMainTab('sales')">
+        <span>売上管理</span>
+      </button>
+      <button type="button" class="oav-nav-tab" id="tabBtn_students" onclick="switchMainTab('students')">
+        <span>生徒名簿</span>
+      </button>
+    </div>
+  </div>
 
+  <!-- 管理ダッシュボード（予約確認タブ） -->
+  <div id="dashboard" class="hidden">
     <div class="container-large" style="padding:1rem 0;">
-      <div class="calendar-nav" style="display:flex; justify-content:space-between; align-items:center; margin:0.5rem 1rem 1.5rem 1rem;">
+      <div class="calendar-nav" style="display:flex; justify-content:space-between; align-items:center; margin:0.2rem 1rem 1.2rem 1rem;">
         <button style="background:#F1F5F9; border:none; width:40px; height:40px; border-radius:50%; font-size:1.2rem; color:#1E293B; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="prevMonth()">&lt;</button>
         <h2 id="currentMonthYear" style="margin:0; font-size:1.3rem;"></h2>
         <button style="background:#F1F5F9; border:none; width:40px; height:40px; border-radius:50%; font-size:1.2rem; color:#1E293B; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="nextMonth()">&gt;</button>
@@ -291,28 +392,13 @@
         <div class="calendar-header sat" style="color:#3B82F6; font-weight:bold; text-align:center; font-size:0.9rem;">土</div>
         <!-- Days will be generated here -->
       </div>
-
-      <button id="toggleSalesBtn" style="display:none; justify-content:center; align-items:center; gap:0.5rem; width:calc(100% - 20px); margin:0 10px 1rem 10px; background:var(--primary); color:white; border:none; border-radius:8px; padding:1rem; font-size:1.1rem; font-weight:bold; cursor:pointer; box-sizing:border-box; box-shadow:0 4px 6px rgba(59,89,152,0.2);" onclick="showSalesScreen()">
-        💰 売上確認・管理
-      </button>
-
-      <button id="toggleStudentsBtn" style="display:flex; justify-content:center; align-items:center; gap:0.5rem; width:calc(100% - 20px); margin:0 10px 2rem 10px; background:white; color:#1E3A8A; border:2px solid #1E3A8A; border-radius:8px; padding:1rem; font-size:1.1rem; font-weight:bold; cursor:pointer; box-sizing:border-box;" onclick="showStudentsScreen()">
-        👥 生徒名簿を表示・管理
-      </button>
     </div>
   </div>
 
-  <!-- 売上カレンダー画面 -->
+  <!-- 売上カレンダー画面（売上管理タブ） -->
   <div id="salesScreen" class="hidden">
-    <header class="app-header" style="background:#1E3A8A; color:white; padding:1rem 0.5rem; display:flex; justify-content:space-between; align-items:center;">
-      <div style="width:60px; text-align:left;">
-        <button style="background:transparent; border:none; color:white; font-size:1rem; cursor:pointer; padding:0; white-space:nowrap;" onclick="closeSalesScreen()">◀ 戻る</button>
-      </div>
-      <h1 style="margin:0; text-align:center; flex:1; font-size:1.15rem; font-weight:bold;">売上確認</h1>
-      <div style="width:60px;"></div>
-    </header>
     <div class="container-large" style="padding:1rem 0;">
-      <div class="calendar-nav" style="display:flex; justify-content:space-between; align-items:center; margin:0.5rem 1rem 1.5rem 1rem;">
+      <div class="calendar-nav" style="display:flex; justify-content:space-between; align-items:center; margin:0.2rem 1rem 1.2rem 1rem;">
         <button style="background:#F1F5F9; border:none; width:40px; height:40px; border-radius:50%; font-size:1.2rem; color:#1E293B; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="prevSalesMonth()">&lt;</button>
         <div style="text-align:center;">
           <h2 id="currentSalesMonthYear" style="margin:0; font-size:1.3rem;"></h2>
@@ -413,37 +499,30 @@
     </div>
   </div>
 
-  <!-- 生徒名簿画面 -->
+  <!-- 生徒名簿画面（生徒名簿タブ） -->
   <div id="studentsScreen" class="hidden">
-    <header class="app-header" style="background:#1E3A8A; color:white; padding:1rem 0.5rem; display:flex; justify-content:space-between; align-items:center;">
-      <div style="width:60px; text-align:left;">
-        <button style="background:transparent; border:none; color:white; font-size:1rem; cursor:pointer; padding:0; white-space:nowrap;" onclick="closeStudentsScreen()">◀ 戻る</button>
+    <div class="container-large" style="padding:1rem 10px;">
+      <div style="margin-bottom:0.9rem;">
+        <input type="text" id="studentSearchInput" placeholder="🔍 生徒名・ふりがな・中学校名で検索..." oninput="renderStudents()" style="width:100%; box-sizing:border-box; padding:0.75rem 1rem; border:1px solid #CBD5E1; border-radius:10px; font-size:0.95rem; background:white;">
       </div>
-      <h1 style="margin:0; text-align:center; flex:1; font-size:1.15rem; font-weight:bold;">生徒名簿</h1>
-      <div style="width:60px;"></div>
-    </header>
-    <div class="container-large" style="padding:1rem 10px;" id="studentsScreenBody">
-      <!-- カード形式で生徒一覧が入ります -->
+      <div id="studentsScreenBody">
+        <!-- カード形式で生徒一覧が入ります -->
+      </div>
     </div>
   </div>
 
   <!-- 参加者一覧画面 -->
   <div id="participantsScreen" class="hidden">
-    <header class="app-header" style="background:#1E3A8A; color:white; padding:1rem 0.5rem; display:flex; justify-content:space-between; align-items:center;">
-      <div style="width:60px; text-align:left;">
-        <button style="background:transparent; border:none; color:white; font-size:1rem; cursor:pointer; padding:0; white-space:nowrap;" onclick="closeParticipantsScreen()">◀ 戻る</button>
-      </div>
-      <div style="flex:1; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;" id="participantsScreenTitle">
-        <!-- 1行目: 日程と時間 -->
-        <div style="display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap;">
-          <div id="psDate" style="font-size:0.85rem; font-weight:normal; color:rgba(255,255,255,0.9);"></div>
-          <div id="psTime" style="font-size:0.85rem; font-weight:normal; color:rgba(255,255,255,0.9); white-space:nowrap;"></div>
+    <div style="background:#EFF6FF; border-bottom:1px solid #BFDBFE; padding:0.8rem 1rem; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <button style="background:white; border:1px solid #CBD5E1; color:#1E3A8A; font-size:0.85rem; font-weight:bold; cursor:pointer; padding:0.45rem 0.8rem; border-radius:8px; white-space:nowrap;" onclick="closeParticipantsScreen()">◀ 戻る</button>
+      <div style="flex:1; text-align:right; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:2px;" id="participantsScreenTitle">
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:6px; flex-wrap:wrap;">
+          <div id="psDate" style="font-size:0.85rem; font-weight:bold; color:#1E3A8A;"></div>
+          <div id="psTime" style="font-size:0.82rem; font-weight:normal; color:#475569; white-space:nowrap;"></div>
         </div>
-        <!-- 2行目: エリア＋会場名 -->
-        <div id="psVenue" style="font-size:1.1rem; color:white; font-weight:bold; letter-spacing:0.05em; line-height:1.3;"></div>
+        <div id="psVenue" style="font-size:0.95rem; color:#1E293B; font-weight:bold; line-height:1.25;"></div>
       </div>
-      <div style="width:60px;"></div> <!-- 右側のスペーサー（中央揃え用） -->
-    </header>
+    </div>
     <div class="container-large" style="padding:1rem 10px;" id="participantsScreenBody">
       <!-- カード形式で生徒一覧が入ります -->
     </div>
@@ -784,18 +863,23 @@
 
     async function showDashboard() {
       document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('dashboard').classList.remove('hidden');
+      document.getElementById('mainNavShell').classList.remove('hidden');
       const badge = document.getElementById('role-badge');
       if (badge) badge.textContent = (authToken === 'master') ? '権限: マスター (編集可)' : '権限: 閲覧専用';
+
+      const navTabs = document.getElementById('oavNavTabs');
+      const tabSales = document.getElementById('tabBtn_sales');
       if (authToken !== 'master') {
         const saveBtn = document.getElementById('saveRecordBtn');
         if (saveBtn) saveBtn.style.display = 'none';
-        const toggleSalesBtn = document.getElementById('toggleSalesBtn');
-        if (toggleSalesBtn) toggleSalesBtn.style.display = 'none';
+        if (tabSales) tabSales.classList.add('hidden');
+        if (navTabs) navTabs.classList.add('viewer-mode');
       } else {
-        const toggleSalesBtn = document.getElementById('toggleSalesBtn');
-        if (toggleSalesBtn) toggleSalesBtn.style.display = 'flex';
+        if (tabSales) tabSales.classList.remove('hidden');
+        if (navTabs) navTabs.classList.remove('viewer-mode');
       }
+
+      switchMainTab('calendar');
 
       document.getElementById('fullScreenLoader').classList.remove('hidden');
       
@@ -816,6 +900,30 @@
       } else {
         alert("データの読み込みに失敗しました。右上の「更新」ボタンを押して再読み込みしてください。");
       }
+    }
+
+    function switchMainTab(tabName) {
+      if (tabName === 'sales' && authToken !== 'master') return;
+
+      document.getElementById('dashboard').classList.toggle('hidden', tabName !== 'calendar');
+      document.getElementById('salesScreen').classList.toggle('hidden', tabName !== 'sales');
+      document.getElementById('studentsScreen').classList.toggle('hidden', tabName !== 'students');
+      document.getElementById('participantsScreen').classList.add('hidden');
+
+      ['calendar', 'sales', 'students'].forEach(t => {
+        const btn = document.getElementById('tabBtn_' + t);
+        if (btn) btn.classList.toggle('active', t === tabName);
+      });
+
+      if (tabName === 'calendar') {
+        renderCalendar();
+      } else if (tabName === 'sales') {
+        currentSalesDate = new Date(currentDate.getTime());
+        renderSalesCalendar();
+      } else if (tabName === 'students') {
+        renderStudents();
+      }
+      window.scrollTo(0, 0);
     }
 
     function renderCalendar() {
@@ -841,27 +949,19 @@
         
         const dateStr = `${year}/${('0'+(month+1)).slice(-2)}/${('0'+i).slice(-2)}`;
         
-        // 当日のスケジュールを検索
+        // 当日のスケジュールを検索（休みの日も含める）
         const todaysSchedules = adminData.schedule.filter(s => {
           if (!s['日付']) return false;
           const sDate = String(s['日付']).split('T')[0].replace(/-/g, '/');
-          return sDate === dateStr && s['休み'] !== '休み';
+          return sDate === dateStr;
         });
 
         todaysSchedules.forEach(sch => {
           const area = sch['エリア'];
-          // 該当エリア・該当日の予約者を抽出
-          const reservations = adminData.reservations.filter(r => {
-            if (!r['日付']) return false;
-            const rDate = String(r['日付']).split('T')[0].replace(/-/g, '/');
-            return rDate === dateStr && r['エリア'] === area && String(r['管理ID'] || '').trim() !== "" && String(r['キャンセル日時'] || '').trim() === "";
-          });
-          
-          const count = reservations.length;
-          
+          const isOff = sch['休み'] === '休み';
+
           const eventContainer = document.createElement('div');
           eventContainer.className = 'event-badge-container';
-          eventContainer.onclick = () => showParticipants(dateStr, area, sch['会場名'] || '', sch['時間'] || '', reservations);
 
           const areaName = document.createElement('div');
           let areaClass = 'toyono';
@@ -870,12 +970,32 @@
           areaName.className = `area-name ${areaClass}`;
           areaName.textContent = area;
 
-          const countBadge = document.createElement('div');
-          countBadge.className = 'count-pill';
-          countBadge.textContent = `${count}名`;
+          if (isOff) {
+            eventContainer.style.cursor = 'default';
+            eventContainer.style.opacity = '0.85';
+            const offBadge = document.createElement('div');
+            offBadge.className = 'off-pill';
+            offBadge.textContent = '休み';
+            eventContainer.appendChild(areaName);
+            eventContainer.appendChild(offBadge);
+          } else {
+            // 該当エリア・該当日の予約者を抽出
+            const reservations = adminData.reservations.filter(r => {
+              if (!r['日付']) return false;
+              const rDate = String(r['日付']).split('T')[0].replace(/-/g, '/');
+              return rDate === dateStr && r['エリア'] === area && String(r['管理ID'] || '').trim() !== "" && String(r['キャンセル日時'] || '').trim() === "";
+            });
+            
+            const count = reservations.length;
+            eventContainer.onclick = () => showParticipants(dateStr, area, sch['会場名'] || '', sch['時間'] || '', reservations);
 
-          eventContainer.appendChild(areaName);
-          eventContainer.appendChild(countBadge);
+            const countBadge = document.createElement('div');
+            countBadge.className = 'count-pill';
+            countBadge.textContent = `${count}`;
+
+            eventContainer.appendChild(areaName);
+            eventContainer.appendChild(countBadge);
+          }
           div.appendChild(eventContainer);
         });
 
@@ -893,20 +1013,18 @@
       if (res.status === 'success') {
         adminData = res;
         renderCalendar();
+        if (!document.getElementById('salesScreen').classList.contains('hidden')) renderSalesCalendar();
         if (!document.getElementById('studentsScreen').classList.contains('hidden')) renderStudents();
+        if (!document.getElementById('participantsScreen').classList.contains('hidden')) refreshCurrentParticipantsScreen();
       }
     }
 
     function showStudentsScreen() {
-      document.getElementById('dashboard').classList.add('hidden');
-      document.getElementById('studentsScreen').classList.remove('hidden');
-      renderStudents();
-      window.scrollTo(0, 0);
+      switchMainTab('students');
     }
 
     function closeStudentsScreen() {
-      document.getElementById('studentsScreen').classList.add('hidden');
-      document.getElementById('dashboard').classList.remove('hidden');
+      switchMainTab('calendar');
     }
 
     function showParticipants(dateStr, area, venueName, timeStr, reservations) {
@@ -1173,15 +1291,25 @@
     function renderStudents() {
       const container = document.getElementById('studentsScreenBody');
       container.innerHTML = '';
+
+      const searchEl = document.getElementById('studentSearchInput');
+      const query = searchEl ? normalizeName(searchEl.value.toLowerCase()) : '';
       
-      const sorted = [...adminData.students].sort((a, b) => {
-        const fA = a['ふりがな'] || a['生徒名'] || "";
-        const fB = b['ふりがな'] || b['生徒名'] || "";
-        return fA.localeCompare(fB, 'ja');
-      });
+      const sorted = [...adminData.students]
+        .filter(s => s['生徒名'])
+        .filter(s => {
+          if (!query) return true;
+          const text = normalizeName((s['生徒名'] || '') + (s['ふりがな'] || '') + (s['中学校名'] || '')).toLowerCase();
+          return text.includes(query);
+        })
+        .sort((a, b) => {
+          const fA = a['ふりがな'] || a['生徒名'] || "";
+          const fB = b['ふりがな'] || b['生徒名'] || "";
+          return fA.localeCompare(fB, 'ja');
+        });
 
       if (sorted.length === 0) {
-        container.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--text-muted);">生徒データがありません</div>';
+        container.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--text-muted);">該当する生徒データがありません</div>';
         return;
       }
 
@@ -1574,16 +1702,11 @@
     let currentSalesDate = new Date();
 
     function showSalesScreen() {
-      document.getElementById('dashboard').classList.add('hidden');
-      document.getElementById('salesScreen').classList.remove('hidden');
-      currentSalesDate = new Date(currentDate.getTime());
-      renderSalesCalendar();
-      window.scrollTo(0, 0);
+      switchMainTab('sales');
     }
 
     function closeSalesScreen() {
-      document.getElementById('salesScreen').classList.add('hidden');
-      document.getElementById('dashboard').classList.remove('hidden');
+      switchMainTab('calendar');
     }
 
     function prevSalesMonth() { currentSalesDate.setMonth(currentSalesDate.getMonth() - 1); renderSalesCalendar(); }
