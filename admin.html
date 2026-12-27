@@ -22,6 +22,8 @@
       background: var(--background);
       color: var(--text-main);
       min-height: 100vh;
+      padding: 0 !important;
+      margin: 0 !important;
     }
 
     .card {
@@ -101,39 +103,44 @@
     .calendar {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-      padding: 0 10px;
-      margin-bottom: 2rem;
+      gap: 3px;
+      padding: 0 4px;
+      margin-bottom: 1.5rem;
       background: transparent;
       border: none;
     }
     .calendar-header {
       font-weight: bold;
       text-align: center;
-      padding: 5px 0;
-      font-size: 0.9rem;
+      padding: 4px 0;
+      font-size: 0.85rem;
     }
     .calendar-header.sun { color: #EF4444; }
     .calendar-header.sat { color: #3B82F6; }
     .calendar-day {
       background-color: #FFFFFF;
-      min-height: 80px;
-      padding: 5px;
+      min-height: 62px;
+      padding: 4px 1px;
       position: relative;
       border: 1px solid #E2E8F0;
-      border-radius: 8px;
+      border-radius: 6px;
+      min-width: 0;
+      overflow: hidden;
     }
     .calendar-day.other-month { opacity: 0; pointer-events: none; }
-    .calendar-date { font-weight: bold; margin-bottom: 5px; text-align: center; color: #1E293B; }
+    .calendar-date { font-weight: bold; font-size: 0.82rem; margin-bottom: 3px; text-align: center; color: #1E293B; }
     
     .event-badge-container {
       text-align: center;
-      margin-top: 4px;
+      margin-top: 2px;
       cursor: pointer;
     }
     .area-name {
-      font-size: 0.7rem;
+      font-size: 0.66rem;
       font-weight: bold;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
     }
     .area-name.obuse { color: #0D9488; } /* Teal */
     .area-name.suzaka { color: #3B82F6; } /* Blue */
@@ -141,12 +148,14 @@
     .count-pill {
       background: #1E3A8A;
       color: white;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: bold;
-      padding: 2px 8px;
+      padding: 1px 7px;
       border-radius: 99px;
       display: inline-block;
       margin-top: 2px;
+      white-space: nowrap;
+      line-height: 1.3;
     }
 
     #loginScreen .card {
@@ -321,10 +330,14 @@
       background: #FEE2E2;
       color: #DC2626;
       border-radius: 99px;
-      padding: 1px 6px;
-      font-size: 0.68rem;
+      padding: 1px 5px;
+      font-size: 0.64rem;
       font-weight: bold;
       text-align: center;
+      display: inline-block;
+      margin-top: 2px;
+      white-space: nowrap;
+      line-height: 1.3;
     }
   </style>
 </head>
@@ -382,7 +395,7 @@
         <button style="background:#F1F5F9; border:none; width:40px; height:40px; border-radius:50%; font-size:1.2rem; color:#1E293B; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="nextMonth()">&gt;</button>
       </div>
 
-      <div class="calendar" id="calendarGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:5px; padding:0 10px; margin-bottom:2rem; background:transparent; border:none;">
+      <div class="calendar" id="calendarGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px; padding:0 4px; margin-bottom:1.5rem; background:transparent; border:none;">
         <div class="calendar-header sun" style="color:#EF4444; font-weight:bold; text-align:center; font-size:0.9rem;">日</div>
         <div class="calendar-header" style="font-weight:bold; text-align:center; font-size:0.9rem;">月</div>
         <div class="calendar-header" style="font-weight:bold; text-align:center; font-size:0.9rem;">火</div>
@@ -407,7 +420,7 @@
         <button style="background:#F1F5F9; border:none; width:40px; height:40px; border-radius:50%; font-size:1.2rem; color:#1E293B; cursor:pointer; display:flex; align-items:center; justify-content:center;" onclick="nextSalesMonth()">&gt;</button>
       </div>
 
-      <div class="calendar" id="salesCalendarGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:5px; padding:0 10px; margin-bottom:1rem; background:transparent; border:none;">
+      <div class="calendar" id="salesCalendarGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px; padding:0 4px; margin-bottom:1rem; background:transparent; border:none;">
         <div class="calendar-header sun" style="color:#EF4444; font-weight:bold; text-align:center; font-size:0.9rem;">日</div>
         <div class="calendar-header" style="font-weight:bold; text-align:center; font-size:0.9rem;">月</div>
         <div class="calendar-header" style="font-weight:bold; text-align:center; font-size:0.9rem;">火</div>
