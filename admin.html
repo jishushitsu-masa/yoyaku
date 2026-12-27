@@ -1052,13 +1052,11 @@
       const times = timeStr || [...new Set(reservations.map(r => r['時間'] || '').filter(t => t))].join(' / ');
       
       document.getElementById('psDate').textContent = dateStr;
-      document.getElementById('psVenue').textContent = `${area} ${displayVenue}`;
+      document.getElementById('psVenue').textContent = displayVenue || area;
       
       const psTimeEl = document.getElementById('psTime');
-      if (times) {
-        psTimeEl.textContent = times;
-        psTimeEl.style.display = 'inline-block';
-      } else {
+      if (psTimeEl) {
+        psTimeEl.textContent = '';
         psTimeEl.style.display = 'none';
       }
 
